@@ -1,0 +1,175 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "id": "review-board",
+  "name": "会话中心",
+  "version": "1.0.0",
+  "description": "会话中心（Session Center）在 Orca 右侧栏与状态栏中集中管理进行中、待我审查和最近完成的主对话，支持手动或自动关注、主子任务汇总与近 3 天时间轴。",
+  "license": "MIT",
+  "repository": "https://github.com/yann-lu/orca-session-center",
+  "author": {
+    "name": "yann-lu",
+    "url": "https://github.com/yann-lu"
+  },
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "review-board",
+        "title": "会话中心",
+        "icon": "bell",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "events": [
+      {
+        "on": "agent.status.changed"
+      },
+      {
+        "on": "workspace.changed"
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle-sidebar",
+        "title": "会话中心：打开或收起右侧栏",
+        "action": "sidebar.right.toggle"
+      },
+      {
+        "id": "refresh",
+        "title": "会话中心：立即刷新"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "toggle-sidebar",
+        "key": "Mod+Alt+R"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "review-badge",
+        "text": "会话中心",
+        "icon": "bell",
+        "tone": "neutral",
+        "tooltip": "点击打开或收起会话中心",
+        "command": "toggle-sidebar"
+      }
+    ],
+    "settings": [
+      {
+        "key": "workspaceScope",
+        "title": "默认工作区范围",
+        "description": "会话中心打开时默认查看全部工作区，还是只跟随当前所在的工作区。",
+        "type": "string",
+        "default": "all",
+        "enum": [
+          "all",
+          "focused"
+        ],
+        "enumLabels": [
+          "全部工作区",
+          "仅当前工作区"
+        ]
+      },
+      {
+        "key": "recentCompletedLimit",
+        "title": "「最近完成」条数上限",
+        "description": "默认（-1）按实际完成时间近 3 天（72 小时）动态筛选并显示全部，不再默认限制 20 条；填 0 隐藏「最近完成」视图与分组；填正整数则只显示近 3 天内最近的 N 条。",
+        "type": "number",
+        "default": -1
+      },
+      {
+        "key": "showLastReply",
+        "title": "显示助手最后回复摘要",
+        "description": "在「待我审查」列表中直接展示助手最后一条回复的摘要，方便快速审查。",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "notifyOnReviewReady",
+        "title": "进入待审查时桌面提醒",
+        "description": "当点了「后续关注」的对话回复完毕并进入「待我审查」时，弹出系统桌面通知。",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "seedExistingDoneOnFirstRun",
+        "title": "首次启用时将历史静默对话归为已完成",
+        "description": "兼容旧版：首次启用时保留旧版本已收录的历史静默记录；新版新对话一律需点击「后续关注」才会进入「待我审查」。",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "hiddenWorkspaces",
+        "title": "忽略的工作区名称",
+        "description": "不想在会话中心里跟踪的工作区名称，多个名称用英文逗号或中文逗号隔开（例如：归档项目, 临时草稿）。",
+        "type": "string",
+        "default": "",
+        "placeholder": "例如：归档项目, 临时草稿"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "notifications:show"
+    }
+  ],
+  "cover": {
+    "path": "docs/images/cover.png",
+    "alt": "会话中心封面：深色海蓝背景展示进行中、待我审查与最近完成的收件箱界面和产品标题"
+  },
+  "screenshots": [
+    {
+      "path": "docs/images/01-inbox-light.png",
+      "alt": "浅色主题的会话中心全部视图，显示一条含两个运行中子任务的进行中主任务、一条带需拍板提示的待审反馈及最近完成时间轴，示例数据均为虚构",
+      "caption": "统一收件箱：全部 / 进行中 / 待我审查 / 最近完成",
+      "theme": "light"
+    },
+    {
+      "path": "docs/images/02-review-focus.png",
+      "alt": "浅色主题的待我审查独立标签页，以暖色强调边展示放大的回复摘要、主操作与需拍板危险提示，示例数据均为虚构",
+      "caption": "待我审查：视觉重点、回复摘要与需拍板提示",
+      "theme": "light"
+    },
+    {
+      "path": "docs/images/03-auto-follow-dark.png",
+      "alt": "深色主题下会话中心处于自动关注模式，进行中主任务显示运行中子任务轨道，待审与最近完成分区清晰可辨，示例数据均为虚构",
+      "caption": "自动关注与缩进的运行中子任务轨道",
+      "theme": "dark"
+    },
+    {
+      "path": "docs/images/04-recent-history.png",
+      "alt": "浅色主题的最近完成独立列表按时间轴展示多条近 3 天完成记录并自然向下铺开，示例数据均为虚构",
+      "caption": "最近完成：近 3 天动态历史，无嵌套限高滚动",
+      "theme": "light"
+    },
+    {
+      "path": "docs/images/05-zero-review.png",
+      "alt": "浅色主题的会话中心全部视图，显示三条进行中主任务（含一条带缩进子任务）、零待审以及最近完成分区，示例数据均为虚构",
+      "caption": "典型场景：三条进行中、零待审与最近完成",
+      "theme": "light"
+    }
+  ]
+}
